@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: demsapple-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: demsapple
+      POSTGRES_PASSWORD: demsapple
+      POSTGRES_DB: demsapple
+    ports:
+      - "5432:5432"
+    volumes:
+      - demsapple_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demsapple -d demsapple"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  demsapple_pgdata:
