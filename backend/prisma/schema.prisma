@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  username          String    @unique
+  passwordHash      String
+  avatarUrl         String?
+  plan              String    @default("FREE")       // FREE | AUDIO | VIDEO | PRO
+  stripeCustomerId  String?   @unique
+  subscriptionId    String?   @unique
+  subscriptionEnds  DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  callsInitiated    Call[]    @relation("Caller")
+  callsReceived     Call[]    @relation("Receiver")
+
+  @@map("users")
+}
+
+model Call {
+  id          String    @id @default(uuid())
+  callerId    String
+  receiverId  String
+  type        String                                  // AUDIO | VIDEO
+  status      String    @default("PENDING")           // PENDING | ACTIVE | ENDED | MISSED
+  startedAt   DateTime?
+  endedAt     DateTime?
+  duration    Int?
+  createdAt   DateTime  @default(now())
+
+  caller      User      @relation("Caller", fields: [callerId], references: [id])
+  receiver    User      @relation("Receiver", fields: [receiverId], references: [id])
+
+  @@map("calls")
+}
